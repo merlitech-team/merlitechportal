@@ -9,7 +9,8 @@ import Lessons from './components/Lessons';
 import Tasks from './components/Tasks';
 import Resources from './components/Resources';
 import Accounts from './components/Accounts';
-import Akodee from '../student/pages/AKoDeE'; // Shared AKodeE banner component
+import Notifications from './components/Notifications';
+import Akodee from '../student/pages/AKoDeE';
 
 const MENU_ITEMS = [
   { key: 'courses', label: 'Courses' },
@@ -18,6 +19,7 @@ const MENU_ITEMS = [
   { key: 'lessons', label: 'Lessons' },
   { key: 'tasks', label: 'Tasks' },
   { key: 'resources', label: 'Resources' },
+  { key: 'notifications', label: 'Notifications', icon: '🔔' },
   { key: 'accounts', label: 'Accounts' },
   { key: 'AKoDee', label: 'AKoDiI' },
 ];
@@ -28,7 +30,9 @@ export default function App({ user: propUser, onLogout }) {
   const [profileOpen, setProfileOpen] = useState(false);
 
   const currentUser = propUser || getCash('user', {});
-  const userInitial = (currentUser?.name || 'A').charAt(0).toUpperCase();
+  const userInitial = (currentUser?.name || 'A')
+    .charAt(0)
+    .toUpperCase();
 
   const [counts, setCounts] = useState(() => ({
     courses: getCash('admin_courses', []).length,
@@ -44,14 +48,26 @@ export default function App({ user: propUser, onLogout }) {
   );
 
   const updateCount = (key, count) => {
-    setCounts((prev) => ({ ...prev, [key]: count }));
+    setCounts(prev => ({
+      ...prev,
+      [key]: count,
+    }));
   };
+
+  function handleNavigation(tab) {
+    setActiveTab(tab);
+    setMobileMenuOpen(false);
+  }
 
   function handleLogoutClick() {
     setProfileOpen(false);
+
     localStorage.clear();
+
     setCash('user', null);
     setCash('token', null);
+    setCash('admin_notifications', null);
+    setCash('student_notifications', null);
 
     if (onLogout) {
       onLogout();
@@ -62,53 +78,77 @@ export default function App({ user: propUser, onLogout }) {
 
   return (
     <div className={styles.appShell}>
-      {/* Mobile Top Bar (<= 800px) */}
+
+      {/* MOBILE TOP BAR */}
       <header className={styles.topBar}>
         <button
+          type="button"
           className={styles.hamburgerBtn}
           onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open navigation menu"
         >
           ☰
         </button>
+
         <div className={styles.brandTitle}>
           <strong>MERLITeCH PORTAL</strong>
           <span>Admin Dashboard</span>
         </div>
       </header>
 
-      {/* Sidebar */}
+      {/* SIDEBAR */}
       <aside
         className={`${styles.leftSidebar} ${
           mobileMenuOpen ? styles.open : ''
         }`}
       >
         <div className={styles.sidebarHeader}>
-          <div className={styles.brandLogo}>EduAdmin</div>
+          <div className={styles.brandLogo}>
+            EduAdmin
+          </div>
+
           <button
+            type="button"
             className={styles.closeDrawer}
             onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation menu"
           >
             ✕
           </button>
         </div>
+
         <nav className={styles.sidebarNav}>
-          {MENU_ITEMS.map((item) => (
+          {MENU_ITEMS.map(item => (
             <button
+              type="button"
               key={item.key}
               className={`${styles.menuItem} ${
                 activeTab === item.key ? styles.active : ''
               }`}
-              onClick={() => {
-                setActiveTab(item.key);
-                setMobileMenuOpen(false);
-              }}
+              onClick={() => handleNavigation(item.key)}
+              aria-current={
+                activeTab === item.key ? 'page' : undefined
+              }
             >
-              {item.label}
+              {item.icon && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    marginRight: '10px',
+                    fontSize: '18px',
+                  }}
+                >
+                  {item.icon}
+                </span>
+              )}
+
+              <span>{item.label}</span>
             </button>
           ))}
         </nav>
       </aside>
 
+      {/* MOBILE BACKDROP */}
       {mobileMenuOpen && (
         <div
           className={styles.backdrop}
@@ -116,20 +156,22 @@ export default function App({ user: propUser, onLogout }) {
         />
       )}
 
-      {/* Main Content Area */}
+      {/* MAIN CONTENT */}
       <main className={styles.mainArea}>
+
+        {/* HEADER */}
         <div className={styles.headerRow}>
           <div className={styles.pageHeader}>
             <h1>MERLITeCH Admin Dashboard</h1>
             <p>Trust The Process</p>
           </div>
 
-          {/* Top-Right Profile Avatar & Logout Dropdown */}
+          {/* PROFILE */}
           <div className={styles.profileWrapper}>
             <button
               type="button"
               className={styles.avatarBtn}
-              onClick={() => setProfileOpen((prev) => !prev)}
+              onClick={() => setProfileOpen(prev => !prev)}
               title="Admin Account"
             >
               {userInitial}
@@ -141,6 +183,7 @@ export default function App({ user: propUser, onLogout }) {
                   <span className={styles.profileName}>
                     {currentUser?.name || 'Admin'}
                   </span>
+
                   {currentUser?.email && (
                     <span className={styles.profileEmail}>
                       {currentUser.email}
@@ -162,60 +205,100 @@ export default function App({ user: propUser, onLogout }) {
           </div>
         </div>
 
-        {/* Clickable Metric Cards (Excludes AKoDee) */}
+        {/* METRIC CARDS */}
+        {/* Notifications and AKoDee are excluded */}
         <section className={styles.metricsGrid}>
-          {MENU_ITEMS.filter((item) => item.key !== 'AKoDee').map((item) => {
-            const isSelected = activeTab === item.key;
-            const displayValue =
-              item.key === 'accounts'
-                ? `MWK ${Number(accountBalance).toLocaleString()}`
-                : counts[item.key];
+          {MENU_ITEMS
+            .filter(item =>
+              item.key !== 'AKoDee' &&
+              item.key !== 'notifications'
+            )
+            .map(item => {
+              const isSelected = activeTab === item.key;
 
-            return (
-              <div
-                key={item.key}
-                className={`${styles.metricCard} ${
-                  isSelected ? styles.activeCard : ''
-                }`}
-                onClick={() => setActiveTab(item.key)}
-              >
+              const displayValue =
+                item.key === 'accounts'
+                  ? `MWK ${Number(accountBalance).toLocaleString()}`
+                  : counts[item.key];
+
+              return (
                 <div
-                  className={`${styles.metricNumber} ${
-                    item.key === 'accounts' ? styles.balanceText : ''
+                  key={item.key}
+                  className={`${styles.metricCard} ${
+                    isSelected ? styles.activeCard : ''
                   }`}
+                  onClick={() => handleNavigation(item.key)}
                 >
-                  {displayValue}
+                  <div
+                    className={`${styles.metricNumber} ${
+                      item.key === 'accounts'
+                        ? styles.balanceText
+                        : ''
+                    }`}
+                  >
+                    {displayValue}
+                  </div>
+
+                  <div className={styles.metricName}>
+                    {item.label}
+                  </div>
                 </div>
-                <div className={styles.metricName}>{item.label}</div>
-              </div>
-            );
-          })}
+              );
+            })}
         </section>
 
-        {/* Active Grid Component Display */}
+        {/* ACTIVE COMPONENT */}
         <section className={styles.contentCard}>
+
           {activeTab === 'courses' && (
-            <Courses onCountChange={(c) => updateCount('courses', c)} />
+            <Courses
+              onCountChange={c => updateCount('courses', c)}
+            />
           )}
+
           {activeTab === 'students' && (
-            <Students onCountChange={(c) => updateCount('students', c)} />
+            <Students
+              onCountChange={c => updateCount('students', c)}
+            />
           )}
+
           {activeTab === 'groups' && (
-            <Groups onCountChange={(c) => updateCount('groups', c)} />
+            <Groups
+              onCountChange={c => updateCount('groups', c)}
+            />
           )}
+
           {activeTab === 'lessons' && (
-            <Lessons onCountChange={(c) => updateCount('lessons', c)} />
+            <Lessons
+              onCountChange={c => updateCount('lessons', c)}
+            />
           )}
+
           {activeTab === 'tasks' && (
-            <Tasks onCountChange={(c) => updateCount('tasks', c)} />
+            <Tasks
+              onCountChange={c => updateCount('tasks', c)}
+            />
           )}
+
           {activeTab === 'resources' && (
-            <Resources onCountChange={(c) => updateCount('resources', c)} />
+            <Resources
+              onCountChange={c => updateCount('resources', c)}
+            />
           )}
+
+          {/* NOTIFICATIONS */}
+          {activeTab === 'notifications' && (
+            <Notifications />
+          )}
+
           {activeTab === 'accounts' && (
-            <Accounts onBalanceChange={(bal) => setAccountBalance(bal)} />
+            <Accounts
+              onBalanceChange={bal => setAccountBalance(bal)}
+            />
           )}
+
           {activeTab === 'AKoDee' && <Akodee />}
+
         </section>
       </main>
     </div>

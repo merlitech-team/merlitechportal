@@ -15,9 +15,6 @@ function getAuthHeaders() {
   return headers;
 }
 
-/* -----------------------------
-   FETCH RESOURCES
------------------------------- */
 export async function fetchResources(
   forceRefresh = false
 ) {
@@ -60,9 +57,6 @@ export async function fetchResources(
   return res;
 }
 
-/* -----------------------------
-   FETCH COURSES
------------------------------- */
 export async function fetchCourses() {
   const cached =
     getCash('courses');

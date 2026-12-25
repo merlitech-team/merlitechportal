@@ -31,10 +31,9 @@ export default function Students({ onCountChange }) {
   }
 
   // Notify parent about total students
-  useEffect(() => {
-    onCountChange?.(students.length);
-  }, [students, onCountChange]);
-
+useEffect(() => {
+  onCountChange?.(students.length);
+}, [students.length]);
   // Fetch students from backend
   async function fetchStudents() {
     setLoading(true);
