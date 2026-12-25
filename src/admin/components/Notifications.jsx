@@ -20,6 +20,10 @@ const initialForm = {
 };
 
 export default function Notifications() {
+  // ==========================================
+  // STATES
+  // ==========================================
+
   const [notifications, setNotifications] = useState([]);
   const [courses, setCourses] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -34,6 +38,13 @@ export default function Notifications() {
 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  // Track expanded notification messages
+  const [expandedMessages, setExpandedMessages] = useState({});
+
+  // ==========================================
+  // LOAD DATA
+  // ==========================================
 
   useEffect(() => {
     loadData();
@@ -61,6 +72,7 @@ export default function Notifications() {
       } else {
         setError(
           notificationsRes.data?.error ||
+          notificationsRes.data?.message ||
           notificationsRes.err ||
           'Could not fetch notifications'
         );
@@ -77,12 +89,50 @@ export default function Notifications() {
       if (studentsRes.success) {
         setStudents(studentsRes.data);
       }
+
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   }
+
+  // ==========================================
+  // READ MORE / READ LESS
+  // ==========================================
+
+  function toggleReadMore(id) {
+    setExpandedMessages(prev => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  }
+
+  function getShortMessage(message, wordLimit = 15) {
+    if (!message || !message.trim()) {
+      return '';
+    }
+
+    const words = message.trim().split(/\s+/);
+
+    if (words.length <= wordLimit) {
+      return message;
+    }
+
+    return words.slice(0, wordLimit).join(' ') + '...';
+  }
+
+  function isLongMessage(message, wordLimit = 8) {
+    if (!message || !message.trim()) {
+      return false;
+    }
+
+    return message.trim().split(/\s+/).length > wordLimit;
+  }
+
+  // ==========================================
+  // FORM HELPERS
+  // ==========================================
 
   function updateForm(field, value) {
     setForm(prev => ({
@@ -114,6 +164,10 @@ export default function Notifications() {
     }));
   }
 
+  // ==========================================
+  // TARGET LABEL
+  // ==========================================
+
   function getTargetLabel(notification) {
     if (notification.targetType === 'all') {
       return 'All Students';
@@ -133,6 +187,10 @@ export default function Notifications() {
 
     return 'Unknown Target';
   }
+
+  // ==========================================
+  // CREATE NOTIFICATION
+  // ==========================================
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -202,16 +260,22 @@ export default function Notifications() {
       } else {
         setError(
           res.data?.error ||
+          res.data?.message ||
           res.err ||
           'Could not create notification'
         );
       }
+
     } catch (err) {
       setError(err.message);
     } finally {
       setSaving(false);
     }
   }
+
+  // ==========================================
+  // DELETE NOTIFICATION
+  // ==========================================
 
   async function handleDelete(id) {
     if (!window.confirm('Delete this notification?')) {
@@ -233,20 +297,33 @@ export default function Notifications() {
           )
         );
 
+        // Remove deleted notification from expanded state
+        setExpandedMessages(prev => {
+          const updated = { ...prev };
+          delete updated[id];
+          return updated;
+        });
+
         setSuccess('Notification deleted successfully');
       } else {
         setError(
           res.data?.error ||
+          res.data?.message ||
           res.err ||
           'Could not delete notification'
         );
       }
+
     } catch (err) {
       setError(err.message);
     } finally {
       setDeletingId(null);
     }
   }
+
+  // ==========================================
+  // FORM FIELD STYLING
+  // ==========================================
 
   const fieldStyle = {
     display: 'block',
@@ -259,10 +336,15 @@ export default function Notifications() {
     boxSizing: 'border-box',
   };
 
+  // ==========================================
+  // COMPONENT
+  // ==========================================
+
   return (
     <div className={styles.taskCard}>
 
       {/* HEADER */}
+
       <div
         className={styles.cardHeader}
         style={{
@@ -296,8 +378,6 @@ export default function Notifications() {
           + Create Notification
         </button>
       </div>
-
-      {/* FEEDBACK */}
       {error && (
         <p style={{ color: '#dc2626' }}>
           {error}
@@ -310,14 +390,15 @@ export default function Notifications() {
         </p>
       )}
 
-      {/* NOTIFICATIONS TABLE */}
       <div className={styles.tableScroll}>
+
         {notifications.length === 0 && !loading ? (
           <div className={styles.emptyState}>
             No notifications found.
           </div>
         ) : (
           <table className={styles.cleanTable}>
+
             <thead>
               <tr>
                 <th>TITLE</th>
@@ -331,16 +412,47 @@ export default function Notifications() {
             <tbody>
               {notifications.map(notification => {
                 const id = notification._id || notification.id;
+
                 const date =
                   notification.time || notification.createdAt;
 
+                const expanded = Boolean(expandedMessages[id]);
+
                 return (
                   <tr key={id}>
+
+                    {/* TITLE */}
+
                     <td className={styles.primaryText}>
                       {notification.title}
                     </td>
 
-                    <td>{notification.message}</td>
+                    {/* MESSAGE WITH READ MORE */}
+
+                    <td className={styles.messageCell}>
+
+                      <div className={styles.messageContent}>
+                        {expanded
+                          ? notification.message
+                          : getShortMessage(notification.message)}
+                      </div>
+
+                      {isLongMessage(notification.message) && (
+                        <button
+                          type="button"
+                          className={styles.readMoreBtn}
+                          onClick={() => toggleReadMore(id)}
+                          aria-expanded={expanded}
+                        >
+                          {expanded
+                            ? 'Read Less'
+                            : 'Read More'}
+                        </button>
+                      )}
+
+                    </td>
+
+                    {/* DATE */}
 
                     <td>
                       {date
@@ -348,11 +460,15 @@ export default function Notifications() {
                         : 'No Date'}
                     </td>
 
+                    {/* TARGET */}
+
                     <td>
                       <span className={styles.targetBadge}>
                         {getTargetLabel(notification)}
                       </span>
                     </td>
+
+                    {/* DELETE */}
 
                     <td>
                       <button
@@ -373,15 +489,21 @@ export default function Notifications() {
                           : 'Delete'}
                       </button>
                     </td>
+
                   </tr>
                 );
               })}
             </tbody>
+
           </table>
         )}
+
       </div>
 
-      {/* CREATE NOTIFICATION DIALOG */}
+      {/* ==========================================
+          dialog yopangira uthenga
+      ========================================== */}
+
       {dialogOpen && (
         <div
           style={{
@@ -422,8 +544,10 @@ export default function Notifications() {
             <form onSubmit={handleCreate}>
 
               {/* TITLE */}
+
               <label>
                 Title
+
                 <input
                   type="text"
                   required
@@ -436,8 +560,10 @@ export default function Notifications() {
               </label>
 
               {/* MESSAGE */}
+
               <label>
                 Message
+
                 <textarea
                   required
                   rows={5}
@@ -450,8 +576,10 @@ export default function Notifications() {
               </label>
 
               {/* TARGET TYPE */}
+
               <label>
                 Send To
+
                 <select
                   value={form.targetType}
                   onChange={e =>
@@ -465,17 +593,30 @@ export default function Notifications() {
                   }
                   style={fieldStyle}
                 >
-                  <option value="all">All Students</option>
-                  <option value="course">Entire Course</option>
-                  <option value="group">Specific Group</option>
-                  <option value="students">Selected Students</option>
+                  <option value="all">
+                    All Students
+                  </option>
+
+                  <option value="course">
+                    Entire Course
+                  </option>
+
+                  <option value="group">
+                    Specific Group
+                  </option>
+
+                  <option value="students">
+                    Selected Students
+                  </option>
                 </select>
               </label>
 
               {/* COURSE */}
+
               {form.targetType === 'course' && (
                 <label>
                   Select Course
+
                   <select
                     required
                     value={form.course}
@@ -484,7 +625,9 @@ export default function Notifications() {
                     }
                     style={fieldStyle}
                   >
-                    <option value="">Choose Course</option>
+                    <option value="">
+                      Choose Course
+                    </option>
 
                     {courses.map(course => (
                       <option
@@ -499,9 +642,11 @@ export default function Notifications() {
               )}
 
               {/* GROUP */}
+
               {form.targetType === 'group' && (
                 <label>
                   Select Group
+
                   <select
                     required
                     value={form.groupId}
@@ -510,7 +655,9 @@ export default function Notifications() {
                     }
                     style={fieldStyle}
                   >
-                    <option value="">Choose Group</option>
+                    <option value="">
+                      Choose Group
+                    </option>
 
                     {groups.map(group => (
                       <option
@@ -524,7 +671,8 @@ export default function Notifications() {
                 </label>
               )}
 
-              {/* SELECTED STUDENTS */}
+             
+
               {form.targetType === 'students' && (
                 <fieldset
                   style={{
@@ -570,6 +718,7 @@ export default function Notifications() {
               )}
 
               {/* BUTTONS */}
+
               <div
                 style={{
                   display: 'flex',
@@ -605,9 +754,7 @@ export default function Notifications() {
                     cursor: 'pointer',
                   }}
                 >
-                  {saving
-                    ? 'Sending...'
-                    : 'Create & Send'}
+                  {saving? 'Sending...': 'Create & Send'}
                 </button>
               </div>
 
