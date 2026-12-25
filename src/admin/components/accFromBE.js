@@ -21,7 +21,7 @@ function getAuthHeaders() {
 
 export async function fetchAllPayments() {
     const res = await apiReq(
-        '/merlitech/getAllPayments',
+        '/merlitech/allPayments',
         {
             method: 'GET',
             headers: getAuthHeaders()
@@ -53,7 +53,7 @@ export async function fetchAllPayments() {
 export async function deletePayment(id) {
 
     const res = await apiReq(
-        `/merlitech/payment/${id}`,
+        `/merlitech/deletePayment/${id}`,
         {
             method: 'DELETE',
             headers: getAuthHeaders()
