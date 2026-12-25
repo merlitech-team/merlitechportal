@@ -1,3 +1,5 @@
+
+
 .cardHeader {
   display: flex;
   justify-content: space-between;
@@ -10,6 +12,88 @@
   font-size: 1.15rem;
   font-weight: 700;
   color: #101828;
+}
+
+.studentTabs {
+  display: inline-flex;
+  align-items: stretch;
+
+  max-width: 100%;
+  margin-bottom: 1.5rem;
+
+  background-color: #f1f5f9;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  overflow: hidden;
+}
+
+.studentTab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 20px;
+  background: transparent;
+  color: #64748b;
+  border: none;
+  border-right: 1px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.studentTab:last-child {
+  border-right: none;
+}
+
+.studentTab:hover {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+.activeTab {
+  background-color: #155eef;
+  color: #ffffff;
+}
+
+.activeTab:hover {
+  background-color: #004eeb;
+  color: #ffffff;
+}
+
+.tabCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 26px;
+  height: 26px;
+
+  padding: 0 6px;
+
+  background-color: #e2e8f0;
+  color: #334155;
+
+  border-radius: 6px;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+
+.activeTab .tabCount {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+
+.studentTab:focus-visible {
+  outline: 2px solid #155eef;
+  outline-offset: -3px;
 }
 
 .tableScroll {
@@ -78,17 +162,25 @@
 .btnPrimary {
   background-color: #155eef;
   color: #ffffff;
+
   border: none;
+
   padding: 0.55rem 1rem;
+
   border-radius: 999px;
+
   font-size: 0.85rem;
   font-weight: 600;
+
   cursor: pointer;
 }
 
 .btnPrimary:hover {
   background-color: #004eeb;
 }
+
+
+
 
 .btnAction {
   background-color: #eff4ff;
@@ -101,10 +193,18 @@
   cursor: pointer;
 }
 
+.btnAction:hover:not(:disabled) {
+  background-color: #dbeafe;
+}
+
 .btnPaid {
   background-color: #155eef;
   color: #ffffff;
   border-color: #155eef;
+}
+
+.btnPaid:hover:not(:disabled) {
+  background-color: #004eeb;
 }
 
 .btnDelete {
@@ -116,4 +216,70 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+}
+.btnDelete:hover:not(:disabled) {
+  background-color: #fee4e2;
+}
+.btnAction:disabled,
+.btnDelete:disabled,
+.btnPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 2rem !important;
+
+  color: #667085;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+
+  .studentTabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .studentTab {
+    flex: 1;
+    min-width: 0;
+
+    padding: 10px 8px;
+    gap: 6px;
+
+    font-size: 12px;
+  }
+
+  .tabCount {
+    min-width: 22px;
+    height: 22px;
+
+    font-size: 11px;
+  }
+
+  .cleanTable th {
+    padding: 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .cleanTable td {
+    padding: 0.75rem 0.65rem;
+  }
+
+  .primaryText {
+    font-size: 0.85rem;
+  }
+
+  .btnGroup {
+    gap: 0.35rem;
+  }
+
+  .btnAction,
+  .btnDelete {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+  }
+
 }
