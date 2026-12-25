@@ -108,7 +108,7 @@ export default function Notifications() {
     }));
   }
 
-  function getShortMessage(message, wordLimit = 15) {
+  function getShortMessage(message, wordLimit = 3) {
     if (!message || !message.trim()) {
       return '';
     }
@@ -122,7 +122,7 @@ export default function Notifications() {
     return words.slice(0, wordLimit).join(' ') + '...';
   }
 
-  function isLongMessage(message, wordLimit = 8) {
+  function isLongMessage(message, wordLimit = 3) {
     if (!message || !message.trim()) {
       return false;
     }
