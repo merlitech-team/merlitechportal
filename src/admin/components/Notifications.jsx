@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import styles from './tasks.module.css';
+import styles from './Tasks.module.css';
 
 import {
   fetchNotifications,

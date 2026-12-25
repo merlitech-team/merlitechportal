@@ -4,7 +4,6 @@ import { apiReq } from '../toBackend/api';
 function getAuthHeaders() {
 
     const user = getCash('user');
-
     const token =
         getCash('token') ||
         user?.token ||
@@ -20,11 +19,6 @@ function getAuthHeaders() {
 
     return headers;
 }
-
-
-// ==========================================
-// GET ALL NOTIFICATIONS (ADMIN)
-// ==========================================
 
 export async function fetchNotifications(
     forceRefresh = false
@@ -53,26 +47,14 @@ export async function fetchNotifications(
 
     if (res.success) {
 
-        const list = Array.isArray(res.data)
-            ? res.data
-            : res.data?.notifications || [];
-
+        const list = Array.isArray(res.data) ? res.data : res.data?.notifications || [];
         setCash('admin_notifications', list);
-
-        return {
-            success: true,
-            data: list
-        };
+        return { success: true, data: list };
 
     }
 
     return res;
 }
-
-
-// ==========================================
-// CREATE NOTIFICATION
-// ==========================================
 
 export async function createNotification(notificationData) {
 
