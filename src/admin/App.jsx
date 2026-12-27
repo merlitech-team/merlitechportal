@@ -19,7 +19,7 @@ const MENU_ITEMS = [
   { key: 'lessons', label: 'Lessons' },
   { key: 'tasks', label: 'Tasks' },
   { key: 'resources', label: 'Resources' },
-  { key: 'notifications', label: 'Notifications', icon: '🔔' },
+  { key: 'notifications', label: 'Notifications' },
   { key: 'accounts', label: 'Accounts' },
   { key: 'AKoDee', label: 'AKoDiI' },
 ];

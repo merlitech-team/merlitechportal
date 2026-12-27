@@ -26,7 +26,7 @@ const MENU_ITEMS = [
   { key: 'lessons', label: 'Lessons' },
   { key: 'resources', label: 'Resources' },
   { key: 'tasks', label: 'Tasks' },
-  { key: 'notifications', label: 'Notifications', icon: '🔔' },
+  { key: 'notifications', label: 'Notifications' },
   { key: 'payments', label: 'Payments' },
   { key: 'AKoDee', label: 'AKodeE' },
 ];
@@ -35,171 +35,82 @@ const MENU_ITEMS = [
 export default function App({ user: propUser, onLogout }) {
 
   const [activeTab, setActiveTab] = useState('courses');
-
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   const [profileOpen, setProfileOpen] = useState(false);
-
-
-  const [currentUser, setCurrentUser] = useState(
-    () => propUser || getCash('user', {})
-  );
-
-  const userInitial = (currentUser?.name || 'S')
-    .charAt(0)
-    .toUpperCase();
-
+  const [currentUser, setCurrentUser] = useState(() => propUser || getCash('user', {}));
+  const userInitial = (currentUser?.name || 'S').charAt(0).toUpperCase();
   const isPaid = Boolean(currentUser?.isPaid);
-
-
-  const [counts, setCounts] = useState({
-    courses: 0,
-    lessons: 0,
-    resources: 0,
-    tasks: 0,
-  });
-
+  const [counts, setCounts] = useState({ courses: 0, lessons: 0, resources: 0, tasks: 0,});
 
   const updateCount = (key, value) => {
-
     setCounts(prev => ({
       ...prev,
       [key]: value,
     }));
-
   };
 
 
-  // ==========================================
-  // HANDLE LOGOUT
-  // ==========================================
-
   function handleLogoutClick() {
-
     setProfileOpen(false);
-
     localStorage.clear();
-
     setCash('user', null);
     setCash('token', null);
-
     setCash('studentCourses', null);
     setCash('studentLessons', null);
     setCash('studentResources', null);
     setCash('student_notifications', null);
-
     setCash('tasks', null);
-
     if (onLogout) {
-
       onLogout();
-
     } else {
-
       window.location.href = '/login';
-
     }
 
   }
 
-
-  // ==========================================
-  // LOAD PROFILE AND DASHBOARD METRICS
-  // ==========================================
-
   useEffect(() => {
-
     async function syncProfileAndMetrics() {
-
       try {
-
-        const token =
-          getCash('token') ||
-          currentUser?.token ||
-          '';
+        const token = getCash('token') ||currentUser?.token ||'';
 
         const profileRes = await apiReq(
           '/merlitech/profile',
           {
             method: 'GET',
-
             headers: {
               'Content-Type': 'application/json',
               Authorization: `Bearer ${token}`,
             },
           }
         );
-
         if (profileRes?.success && profileRes.data) {
-
-          const updatedUser = {
-            ...currentUser,
-            ...profileRes.data,
-            token
-          };
-
+          const updatedUser = {...currentUser, ...profileRes.data, token  };
           setCurrentUser(updatedUser);
-
           setCash('user', updatedUser);
-
         }
 
 
-        const [
-          coursesRes,
-          lessonsRes,
-          resourcesRes,
-          tasksRes,
-        ] = await Promise.all([
-
+        const [coursesRes, lessonsRes, resourcesRes, tasksRes] = await Promise.all([
           fetchCourses(true),
-
           fetchLessons(true),
-
           fetchStudentResources(true),
-
           fetchTasks(true),
-
         ]);
-
-
         setCounts({
-
-          courses:
-            coursesRes?.success
-              ? coursesRes.data.length
-              : 0,
-
-          lessons:
-            lessonsRes?.success
-              ? lessonsRes.data.length
-              : 0,
-
-          resources:
-            resourcesRes?.success
-              ? resourcesRes.data.length
-              : 0,
-
-          tasks:
-            tasksRes?.success
-              ? tasksRes.data.length
-              : 0,
-
+          courses: coursesRes?.success ? coursesRes.data.length : 0,
+          lessons: lessonsRes?.success ? lessonsRes.data.length : 0,
+          resources: resourcesRes?.success ? resourcesRes.data.length: 0,
+          tasks: tasksRes?.success  ? tasksRes.data.length: 0,
         });
 
       } catch (error) {
-
         console.error(
           'Failed to load dashboard data:',
           error
         );
-
       }
-
     }
-
     syncProfileAndMetrics();
-
   }, []);
 
 
@@ -208,24 +119,15 @@ export default function App({ user: propUser, onLogout }) {
   // ==========================================
 
   function handleNavigation(tab) {
-
     setActiveTab(tab);
-
     setMobileMenuOpen(false);
-
   }
-
-
   return (
-
     <div className={styles.appShell}>
-
       {/* =====================================
           MOBILE TOP BAR
       ===================================== */}
-
       <header className={styles.topBar}>
-
         <button
           type="button"
           className={styles.hamburgerBtn}
@@ -236,20 +138,13 @@ export default function App({ user: propUser, onLogout }) {
         </button>
 
         <div className={styles.brandTitle}>
-
           <strong>MERLITeCH PORTAL</strong>
-
           <span>Student Dashboard</span>
-
         </div>
-
       </header>
-
-
       {/* =====================================
           SIDEBAR
       ===================================== */}
-
       <aside
         className={`${styles.leftSidebar} ${
           mobileMenuOpen ? styles.open : ''

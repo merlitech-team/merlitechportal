@@ -172,7 +172,7 @@ export default function Payment() {
             price per fortnight
           </span>
           <strong>
-            MWK 10,000
+            MWK 9,000
           </strong>
         </div>
 

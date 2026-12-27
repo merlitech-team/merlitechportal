@@ -130,9 +130,6 @@ export default function Notifications() {
     return message.trim().split(/\s+/).length > wordLimit;
   }
 
-  // ==========================================
-  // FORM HELPERS
-  // ==========================================
 
   function updateForm(field, value) {
     setForm(prev => ({
